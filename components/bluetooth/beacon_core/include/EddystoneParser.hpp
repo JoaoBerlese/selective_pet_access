@@ -48,6 +48,7 @@ public:
 private:
     // BLE constants mapped for Eddystone
     static constexpr uint8_t AD_TYPE_SERVICE_DATA_16BIT = 0x16;
+    static constexpr uint8_t MIN_SERVICE_DATA_LENGTH = 3;  // AD type (1) + 16-bit UUID (2)
     static constexpr uint8_t EDDYSTONE_UUID_LSB = 0xAA;
     static constexpr uint8_t EDDYSTONE_UUID_MSB = 0xFE;
 
