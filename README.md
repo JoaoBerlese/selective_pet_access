@@ -187,6 +187,6 @@ These documents are being brought up to date. Where they disagree with the code,
 
 ## 📄 License
 
-[MIT](LICENSE). Component datasheets included in the repository belong to their manufacturers.
+[MIT](LICENSE).
 
 **Author:** João Berlese — [LinkedIn](https://www.linkedin.com/in/joao-berlese/)

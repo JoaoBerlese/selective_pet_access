@@ -18,9 +18,9 @@ The ESP32-S3-N16R8 sits on the top deck. All wiring is routed through a single h
 |---|---|---|
 | Mechanical base | Gravity pet feeder (comedouro/bebedouro) | [Buy on Mercado Livre](https://www.mercadolivre.com.br/bebedouro-e-comedouro-alimentador-gravidade-pet-ces-gatos-cor-cinza/p/MLB45745962?pdp_filters=item_id%3AMLB5271769154&matt_tool=38524122#origin=share&sid=share&wid=MLB5271769154&action=copy) — structural chassis for all modifications |
 | MCU | ESP32-S3-N16R8 | 16 MB QIO flash, 8 MB Octal PSRAM, built-in USB-JTAG |
-| Actuator | SG90 9 g micro servo | PWM @ 50 Hz, 500–2400 µs pulse, 0–180° sweep |
-| Temp / humidity | AHT25 (I²C) | Inside the food chamber |
-| Distance / feed level | VL53L0X ToF (I²C) | Pointed down into the bowl |
+| Actuator | EMAX ES08MDII metal gear micro servo | [Manual](https://www.rotorama.com/assets/docs/394dce6cabeb549fc55e8793485c6253/48060-1/emax-es08md-ii-manual-en.pdf) — PWM @ 50 Hz, 500–2400 µs pulse, 0–180° sweep |
+| Temp / humidity | AHT25 (I²C) | [Datasheet](https://akizukidenshi.com/goodsaffix/AHT25.pdf) — inside the food chamber |
+| Distance / feed level | VL53L0X ToF (I²C) | [Datasheet](https://www.st.com/resource/en/datasheet/vl53l0x.pdf) — pointed down into the bowl |
 | Status indicator | WS2812B single pixel | RMT-driven addressable LED |
 | Pet beacon | Eddystone-UID BLE beacon · **Bundle B** | [Buy on AliExpress](https://pt.aliexpress.com/item/1005007270576203.html?spm=a2g0o.order_list.order_list_main.5.23bc1802GbV6kn&gatewayAdapt=glo2bra) — Instance ID `FD A5 06 93 A4 E2` (see `main/main.cpp:40`) |
 
