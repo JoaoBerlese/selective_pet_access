@@ -25,7 +25,9 @@ std::optional<ParsedEddystoneData> EddystoneParser::parse(std::span<const uint8_
         uint8_t ad_type = payload[index + 1];
 
         // 0x16 = Service Data - 16-bit UUID
-        if (ad_type == AD_TYPE_SERVICE_DATA_16BIT) {
+        // The length must cover the AD type and the UUID. Otherwise the UUID would be read from beyond this structure
+        // and (length - 3) below would underflow.
+        if ((ad_type == AD_TYPE_SERVICE_DATA_16BIT) && (length >= MIN_SERVICE_DATA_LENGTH)) {
             // Check for Eddystone UUID (0xFEAA) which is sent Little-Endian (0xAA, 0xFE)
             if ((payload[index + 2] == EDDYSTONE_UUID_LSB) && (payload[index + 3] == EDDYSTONE_UUID_MSB)) {
                 // Eddystone Service Data found, now parse the frame type and contents
