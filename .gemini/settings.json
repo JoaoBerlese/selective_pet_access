@@ -1,8 +1,0 @@
-{
-  "ui": {
-    "showModelInfoInChat": true,
-    "footer": {
-      "hideContextPercentage": false
-    }
-  }
-}

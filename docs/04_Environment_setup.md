@@ -190,7 +190,7 @@ git push -u origin main
 
 ---
 
-## §4 · Optional — AI Assistants (Claude & Gemini) CLI inside the container
+## §4 · Optional — Claude Code inside the container
 
 The Espressif image ships without Node.js. The Node feature in `.devcontainer/devcontainer.json` adds it:
 
@@ -200,39 +200,18 @@ The Espressif image ships without Node.js. The Node feature in `.devcontainer/de
 }
 ```
 
-And the `postCreateCommand` installs both AI CLIs automatically on container create or rebuild — no manual install step needed:
+And the `postCreateCommand` installs it automatically on container create or rebuild — no manual install step needed:
 
 ```json
-"install-claude-code": "npm install -g @anthropic-ai/claude-code",
-"install-gemini-cli":  "npm install -g @google/gemini-cli"
+"install-claude-code": "npm install -g @anthropic-ai/claude-code"
 ```
 
 ### First-time authentication
 
-Run these once inside a container terminal. Auth tokens are persisted in named Docker volumes (`claude-code-global-config` → `/root/.claude`, `gemini-cli-global-config` → `/root/.gemini`) and survive container rebuilds.
+Run this once inside a container terminal. The login is kept in a named Docker volume (`claude-code-global-config` → `/root/.claude`) and survives container rebuilds. Project rules for coding agents are in [`AGENTS.md`](../AGENTS.md).
 
-**Claude Code:**
 ```bash
 claude login      # Ctrl+Click the printed URL; complete in host browser
-```
-
-**Gemini CLI:**
-```bash
-gemini login
-```
-
-**Gemini — port-forwarding required:** the container has no display server, so `gemini login` tries to invoke `xdg-open` and fails with `ENOENT`. The OAuth redirect URL it prints contains a **random ephemeral port** (e.g., `http://127.0.0.1:35331/...`) that only exists inside the container. Simply pasting the URL into the host browser will fail because that port is not exposed.
-
-**Step-by-step:**
-1. Run `gemini login` in the container terminal. It will print a URL and hang waiting for the callback.
-2. Note the port number in the printed URL (e.g., `35331`).
-3. Open the VS Code **Ports** tab (bottom panel → *Ports*) and click **Forward a Port**. Enter the exact port number from step 2.
-4. Once the port is forwarded, copy the full URL from the terminal and open it in your **host** browser. Complete the Google OAuth flow normally.
-5. The terminal will unblock and confirm authentication.
->
-**Noise suppression:** set `NO_BROWSER=true` in the terminal before running `gemini login` to prevent the `xdg-open` error from printing — it does not affect the OAuth flow itself:
-```bash
-NO_BROWSER=true gemini login
 ```
 
 ---

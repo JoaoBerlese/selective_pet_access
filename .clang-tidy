@@ -60,7 +60,7 @@ CheckOptions:
   # --- No-malloc enforcement ---
   # cppcoreguidelines-no-malloc flags all raw malloc/free/realloc calls.
   # Permitted exceptions: heap_caps_malloc with MALLOC_CAP_SPIRAM for large
-  # PSRAM buffers explicitly documented in CLAUDE.md §Memory Architecture.
+  # PSRAM buffers explicitly documented in docs/06_Firmware_Design_Guidelines.md §3.
   - key:   cppcoreguidelines-no-malloc.Allocations
     value: '::malloc;::calloc;::realloc'
   - key:   cppcoreguidelines-no-malloc.Deallocations
