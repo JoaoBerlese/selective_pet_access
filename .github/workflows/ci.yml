@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: Code format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check clang-format
+        run: |
+          pipx install clang-format==20.1.8
+          git ls-files -z '*.cpp' '*.hpp' | xargs -0 clang-format --dry-run -Werror
+
+  host-tests:
+    name: Host tests (ASan + UBSan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: cmake -S tests/host -B build/host
+      - name: Build
+        run: cmake --build build/host --parallel
+      - name: Test
+        run: ctest --test-dir build/host --output-on-failure
+
+  firmware:
+    name: Firmware build (ESP-IDF 5.3.4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Same image as .devcontainer/devcontainer.json.
+    container: espressif/idf:v5.3.4
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh"
+          idf.py build
+          idf.py size
+      - name: Check that the locked dependencies did not change
+        run: git diff --exit-code dependencies.lock
