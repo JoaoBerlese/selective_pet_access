@@ -37,7 +37,7 @@ ESP_RETURN_ON_ERROR(i2c_master_transmit(...), TAG, "write failed");
 // guard releases automatically when the function returns
 ```
 
-This pattern is the *only* reason deadlocks cannot happen in this codebase. Break it — even temporarily — and the guarantee is gone.
+A lock is therefore never left held by an early return. This does not prevent a deadlock between two mutexes taken in opposite orders: keep critical sections short and avoid nesting locks.
 
 ---
 
@@ -73,23 +73,26 @@ idf_component_register(
 
 The root `CMakeLists.txt` already auto-discovers `components/`, so no extra wiring is needed.
 
-### 4.3 Expose an abstract interface
+### 4.3 Expose a concrete class
 
-Every driver exposes a pure-virtual interface in its header. Business logic depends on the interface, never the concrete type. This keeps `ApplicationManager` testable on host without real hardware.
+A driver is a concrete `final` class, injected by reference. Add an `I*` interface only for several runtime implementations or a real test fake: see **[06 · Firmware Design Guidelines §6.1](06_Firmware_Design_Guidelines.md#61-concrete-first-di--the-yagni-default)**.
 
 ```cpp
 // components/my_driver/include/my_driver.hpp
 #pragma once
 #include <esp_err.h>
-#include <optional>
 
 namespace pet_access::sensors {
 
-class IMyDriver {
+class MyDriver final {
 public:
-    virtual ~IMyDriver() = default;
-    [[nodiscard]] virtual esp_err_t initialize() = 0;
-    [[nodiscard]] virtual std::optional<float> read() = 0;
+    MyDriver() = default;
+    MyDriver(const MyDriver&) = delete;
+    MyDriver& operator=(const MyDriver&) = delete;
+    MyDriver(MyDriver&&) = delete;
+    MyDriver& operator=(MyDriver&&) = delete;
+
+    [[nodiscard]] esp_err_t initialize();
 };
 
 }  // namespace pet_access::sensors
@@ -125,6 +128,6 @@ Public headers state, for each method, whether it is safe to call from:
 
 - `idf.py build` succeeds from a clean tree.
 - `clang-format -i` on every file you touched (VS Code's format-on-save handles this).
-- Flashed to hardware and observed the relevant FSM transition — unit of proof is a real lid actuation matching the branch's policy ("the lid opens when Frodo approaches" on `main`; "the lid closes when Cinnamon's beacon reaches the feeder" on `inverted_logic`), not "it compiles".
+- Flashed to hardware and observed the relevant FSM transition — unit of proof is a real lid actuation ("the lid closes when Cinnamon's beacon reaches the feeder"), not "it compiles".
 - New public functions are `[[nodiscard]]` where applicable and document thread-safety.
-- No new files outside `components/`, `main/`, or `docs/`.
+- Host tests pass, and new logic that needs no hardware has its own (`tests/host/`).
