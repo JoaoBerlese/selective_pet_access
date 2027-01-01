@@ -52,7 +52,7 @@ Everything is assembled in `main/main.cpp` by `pet_access::core::SystemControlle
 
 The feeder has four states. The transitions are driven entirely by `IProximityObserver` callbacks fired by `PetProximityTracker` and by a 5-second inactivity timer inside `ApplicationManager`.
 
-> **Inverted-logic branch:** The enum identifiers (`Standby`, `Approaching`, `MealInProgress`) are unchanged, but their lid mapping is flipped. `Standby`/`Approaching` now hold the lid **open** (default permissive); `MealInProgress` means the blocked-cat beacon is at the feeder and the lid is **closed**.
+> **Names and lid positions:** the state names come from the first version, where the collar opened the lid. `Standby`/`Approaching` hold the lid **open** (default permissive); `MealInProgress` means the blocked-cat beacon is at the feeder and the lid is **closed**.
 
 ```mermaid
 stateDiagram-v2
@@ -82,14 +82,14 @@ Declared in `main/include/sys_config.hpp`. Higher number = harder deadline.
 
 | Prio | Task | Core | Period | Rationale |
 |:--:|---|:--:|---|---|
-| 7 | `PetProximityTracker` | 0 | event-driven | Drains the BLE queue; must not block the NimBLE host task |
-| 6 | `ApplicationManager` (FSM) | 1 | event-driven | Owns the safety-critical state; must preempt actuation |
+| 7 | `PetProximityTracker` | 1 | event-driven | Drains the BLE queue; must not block the NimBLE host task |
+| 6 | `ApplicationManager` (FSM) | 1 | event-driven | Owns the lid decision; must preempt actuation |
 | 5 | `LidController` | 1 | 50 Hz | Servo PWM update cadence — visible jitter above ~20 ms |
 | 4 | `SmartLed` | 1 | event-driven | User-facing feedback; deadline is cosmetic |
 | 3 | `TelemetryService` | 1 | 60 s | Background I2C polling; lowest urgency |
 | 2 | `WiFiStationService` | 1 | event-driven (backoff) | Non-blocking Wi-Fi connection and exponential backoff retry |
 
-**Core split rationale.** BLE callbacks run on core 0 (where the controller is pinned); the tracker lives there to avoid cross-core IPC latency on every beacon packet. Everything else runs on core 1 so core 0 is free to service the radio.
+**Core split rationale.** The Bluetooth controller and the NimBLE host run on core 0. Every application task, the tracker included, runs on core 1 and receives beacon packets through a queue.
 
 ---
 

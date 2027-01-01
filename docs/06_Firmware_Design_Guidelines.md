@@ -10,7 +10,7 @@
 
 ### 1.1 Why "The Berlese Standard"
 
-The firmware runs on an ESP32-S3-N16R8 controlling safety-critical mechanical actuation (a lid that must open for the right pet and stay shut for the wrong one). A jam, a deadlock, or a heap-fragmentation panic at 3 a.m. is a real-world reliability problem, not a unit-test failure. Every rule in this document exists to prevent a class of run-time defect that is hard to reproduce, hard to debug under JTAG, and unacceptable in a deployed device.
+The firmware runs on an ESP32-S3-N16R8 that moves a lid in a home where nobody is watching it. A jam, a deadlock, or a heap-fragmentation panic at 3 a.m. leaves a cat without food, or the wrong cat with it. Every rule in this document exists to prevent a class of run-time defect that is hard to reproduce, hard to debug under JTAG, and unacceptable in a deployed device.
 
 The standard is built on five mutually-reinforcing tenets, each detailed in §2.
 

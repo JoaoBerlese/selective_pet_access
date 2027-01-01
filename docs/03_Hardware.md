@@ -65,7 +65,7 @@ The lid has two mechanically defined positions. The servo config lives at `main/
 .max_angle_deg = 180.0f
 ```
 
-> **Inverted-logic branch:** the lid's resting position is flipped — it boots **open** and only **closes** while the blocked-cat beacon is at the feeder.
+> The lid boots **open** and only **closes** while the blocked-cat beacon is at the feeder.
 
 | State | Photo |
 |---|---|
