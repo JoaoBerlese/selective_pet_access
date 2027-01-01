@@ -17,12 +17,12 @@
  */
 #include "WiFiStationService.hpp"
 
-#include <cstring>
-
 #include <esp_event.h>
 #include <esp_log.h>
 #include <esp_netif.h>
 #include <esp_wifi.h>
+
+#include <cstring>
 
 namespace pet_access::network {
 
@@ -103,7 +103,13 @@ esp_err_t WiFiStationService::start() {
     // 5. Spawn the FSM task BEFORE esp_wifi_start() — the start triggers
     //    WIFI_EVENT_STA_START, and we need a task ready to consume it.
     BaseType_t ret = xTaskCreatePinnedToCore(
-        task_entry, "wifi_station", config_.task_stack_size, this, config_.task_priority, &task_handle_, config_.task_core
+        task_entry,
+        "wifi_station",
+        config_.task_stack_size,
+        this,
+        config_.task_priority,
+        &task_handle_,
+        config_.task_core
     );
     if (ret != pdPASS) {
         ESP_LOGE(TAG, "Failed to spawn WiFiStationService task (FreeRTOS heap exhausted?).");

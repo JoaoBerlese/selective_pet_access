@@ -232,9 +232,8 @@ void PetProximityTracker::update_ema_and_state(int8_t raw_rssi) {
                 if (!feeder_exit_pending_) {
                     feeder_exit_pending_ = true;
                     feeder_exit_pending_since_ = xTaskGetTickCount();
-                } else if (
-                    (xTaskGetTickCount() - feeder_exit_pending_since_) >= pdMS_TO_TICKS(FEEDER_EXIT_DEBOUNCE_MS)
-                ) {
+                } else if ((xTaskGetTickCount() - feeder_exit_pending_since_) >=
+                           pdMS_TO_TICKS(FEEDER_EXIT_DEBOUNCE_MS)) {
                     next = ProximityState::Approaching;
                 }
             } else {
